@@ -53,6 +53,12 @@ const CANDIDATES: Candidate[] = [
     text: "In 400 metres, turn left. I will not be there to see it. I stopped caring two roundabouts ago.",
     scores: [2, 2, 2, 2, 1],
   },
+  // Pass 3 (revision editor): one new challenger — the device offers a
+  // reroute it will not take itself.
+  {
+    text: "There is a better route. It starts behind you, on foot. Take it. I will not.",
+    scores: [2, 1, 2, 2, 2],
+  },
 ];
 
 function total(c: Candidate): number {
@@ -69,6 +75,17 @@ for (const c of ranked) {
 
 const winner = ranked[0];
 console.log(`\nWinner: ${winner.text}`);
+
+// Fail-loud gate validation BEFORE writing: the bounty requires UTF-8,
+// 1–200 chars, not only whitespace. A non-compliant winner must never
+// reach the output file — error out instead of writing.
+const winnerChars = [...winner.text].length;
+if (winner.text.trim().length === 0 || winnerChars > 200) {
+  console.error(
+    `GATE FAILED: winner is ${winnerChars} chars, blank=${winner.text.trim().length === 0}`,
+  );
+  process.exit(1);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", winner.text, "utf8");
